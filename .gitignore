@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Logs & outputs
+*.log
+train_log.txt
+results.txt
+wandb/
+
+# Model weights (large files)
+model_path/*.pth
+
+# Data files (large)
+data/router_data.csv
+data/unified_qa_data.csv
+configs/llm_description_embedding.pkl
+
+# API keys (security)
+# config.yaml contains api_key, consider not committing it
+configs/config.yaml
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo

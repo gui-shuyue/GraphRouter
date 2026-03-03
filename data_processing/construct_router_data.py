@@ -18,8 +18,9 @@ class data_building:
 
 
     def construct_data_with_LLM(self):
-        df = pd.DataFrame(columns=['task_id', 'query','query_embedding', 'ground_truth', 'metric','llm',
-                                   'effect','cost'])
+        # "cost" 列后面会被按任务归一化，这里额外保留一份原始美元 cost 在 raw_cost 里
+        df = pd.DataFrame(columns=['task_id', 'query', 'query_embedding', 'ground_truth', 'metric', 'llm',
+                                   'effect', 'raw_cost', 'cost'])
         count=0
         for row in self.qa_data.itertuples():
             task_id_t=row.task_id
@@ -38,15 +39,36 @@ class data_building:
             for a_t in range(len(self.llm_names)):
                 response_t = self.MyLLMEngine.get_llm_response(query=query_t, llm_idx=a_t)
                 reward_t = self.MyLLMEngine.eval(prediction=response_t, ground_truth=ground_truth_t, metric=metric_t)
-                cost_t = self.MyLLMEngine.compute_cost(llm_idx=a_t, input_text=query_t, output_size=self.config['query_response_length'])
+                # cost_t 为真实美元成本（依据 LLM_Descriptions.json 中的价格设置）
+                cost_t = self.MyLLMEngine.compute_cost(llm_idx=a_t, input_text=query_t,
+                                                       output_size=self.config['query_response_length'])
                 llm_t=self.llm_names[a_t]
-                new_row = {'task_id':task_id_t,'task_description':task_description,'task_description_embedding':task_description_embedding,'query':query_t,'query_embedding':query_t_embedding, 'ground_truth':ground_truth_t, 'metric':metric_t,
-                           'llm':llm_t,'effect':reward_t,'cost':cost_t}
+                new_row = {
+                    'task_id': task_id_t,
+                    'task_description': task_description,
+                    'task_description_embedding': task_description_embedding,
+                    'query': query_t,
+                    'query_embedding': query_t_embedding,
+                    'ground_truth': ground_truth_t,
+                    'metric': metric_t,
+                    'llm': llm_t,
+                    'effect': reward_t,
+                    # 原始美元成本
+                    'raw_cost': cost_t,
+                    # 先占位，后面再按任务归一化覆盖
+                    'cost': cost_t,
+                }
                 df = df._append(new_row, ignore_index=True)
                 count+=1
 
-        # Normalize cost according to task
-        df['cost'] = df.groupby('task_id')['cost'].transform(lambda x: (x - x.min()) / (x.max() - x.min()))
+            # 每完成一题就保存一次，方便中途查看进度（cost 列尚未归一化）
+            df.to_csv(self.config['saved_router_data_path'], index=False)
+            print(f"[Progress] {count}/{len(self.qa_data) * len(self.llm_names)} done")
+
+        # Normalize cost according to task (基于 raw_cost)，供 GNN 训练使用
+        df['cost'] = df.groupby('task_id')['raw_cost'].transform(
+            lambda x: (x - x.min()) / (x.max() - x.min()) if x.max() > x.min() else 0.0
+        )
 
         df.to_csv(self.config['saved_router_data_path'], index=False)
         llm_description_embedding = get_embedding(self.all_llm_description)
@@ -58,5 +80,5 @@ if __name__ == "__main__":
     os.environ["KMP_DUPLICATE_LIB_OK"] = 'True'
     with open("configs/config.yaml", 'r', encoding='utf-8') as file:
         config = yaml.safe_load(file)
-    os.environ["TOGETHERAI_API_KEY"] = config["api_key"]
+    os.environ["OPENROUTER_API_KEY"] = config["api_key"]
     data_building(qa_path=config['unified_qa_data_path'],llm_path=config['llm_description_path'],config=config)

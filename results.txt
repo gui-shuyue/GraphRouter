@@ -1,0 +1,41 @@
+=======================================================
+  模型路径     : model_path/best_model.pth
+  Scenario     : Cost First
+  测试样本数   : 45
+=======================================================
+  Effect (路由器选择) : 0.4949
+  Effect (Oracle最优) : 0.6451
+  Avg Cost 路由器($)  : 0.000000
+  Avg Cost Oracle($)  : 0.000074
+  Accuracy            : 0.2667
+  Macro F1            : 0.0842
+=======================================================
+  各 LLM 选中次数:
+    arcee-ai/trinity-large-preview:free           45
+    mistralai/mistral-small-3.1-24b-instruct      0
+    microsoft/phi-4                               0
+    meta-llama/llama-4-maverick                   0
+    minimax/minimax-m2.5                          0
+    deepseek/deepseek-chat                        0
+=======================================================
+
+=======================================================
+  模型路径     : model_path/best_model.pth
+  Scenario     : Performance First
+  测试样本数   : 45
+=======================================================
+  Effect (路由器选择) : 0.4542
+  Effect (Oracle最优) : 0.6451
+  Avg Cost 路由器($)  : 0.000038
+  Avg Cost Oracle($)  : 0.000074
+  Accuracy            : 0.5111
+  Macro F1            : 0.2191
+=======================================================
+  各 LLM 选中次数:
+    arcee-ai/trinity-large-preview:free           23
+    mistralai/mistral-small-3.1-24b-instruct      22
+    microsoft/phi-4                               0
+    meta-llama/llama-4-maverick                   0
+    minimax/minimax-m2.5                          0
+    deepseek/deepseek-chat                        0
+=======================================================

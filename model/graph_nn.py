@@ -56,7 +56,7 @@ class form_data:
     def __init__(self,device):
         self.device = device
 
-    def formulation(self,task_id,query_feature,llm_feature,org_node,des_node,edge_feature,label,edge_mask,combined_edge,train_mask,valide_mask,test_mask):
+    def formulation(self,task_id,query_feature,llm_feature,org_node,des_node,edge_feature,label,edge_mask,combined_edge,raw_cost,train_mask,valide_mask,test_mask):
 
         query_features = torch.tensor(query_feature, dtype=torch.float).to(self.device)
         llm_features = torch.tensor(llm_feature, dtype=torch.float).to(self.device)
@@ -68,9 +68,10 @@ class form_data:
         edge_weight = torch.tensor(edge_feature, dtype=torch.float).reshape(-1,1).to(self.device)
         combined_edge=torch.tensor(combined_edge, dtype=torch.float).reshape(-1,2).to(self.device)
         combined_edge=torch.cat((edge_weight, combined_edge), dim=-1)
+        raw_cost_tensor = torch.tensor(raw_cost, dtype=torch.float).reshape(-1,1).to(self.device)
         data = Data(task_id=task_id,query_features=query_features, llm_features=llm_features, edge_index=edge_index,
                         edge_attr=edge_weight,query_indices=query_indices, llm_indices=llm_indices,label=torch.tensor(label, dtype=torch.float).to(self.device),
-                        edge_mask=edge_mask,combined_edge=combined_edge,
+                        edge_mask=edge_mask,combined_edge=combined_edge,raw_cost=raw_cost_tensor,
                     train_mask=train_mask,valide_mask=valide_mask,test_mask=test_mask)
 
         return data
@@ -143,8 +144,16 @@ class GNN_prediction:
                 if f1>best_f1:
                     best_f1 = f1
                     torch.save(self.model.state_dict(), self.save_path)
-                test_result,test_loss=self.test(data_for_test,self.config['model_path'])
-                self.wandb.log({"train_loss":loss_mean,"validate_loss": loss_validate,"test_loss":test_loss, "validate_accuracy": validate_accuracy,"validate_f1": f1, "test_result": test_result})
+                test_result, test_loss, test_cost_pred = self.test(data_for_test, self.config['model_path'])
+                self.wandb.log({
+                    "train_loss": loss_mean,
+                    "validate_loss": loss_validate,
+                    "test_loss": test_loss,
+                    "validate_accuracy": validate_accuracy,
+                    "validate_f1": f1,
+                    "test_effect": test_result,
+                    "test_avg_cost_predict": test_cost_pred,
+                })
 
     def test(self,data,model_path):
         # self.model.load_state_dict(model_path)
@@ -159,10 +168,22 @@ class GNN_prediction:
         edge_predict = edge_predict.reshape(-1, self.config['llm_num'])
         max_idx = torch.argmax(edge_predict, 1)
         value_test = data.edge_attr[mask].reshape(-1, self.config['llm_num'])
-        label_idx = torch.argmax(value_test, 1)
+        # label_idx = torch.argmax(value_test, 1)  # oracle: 每题最优 LLM 索引（已注释）
         row_indices = torch.arange(len(value_test))
         result = value_test[row_indices, max_idx].mean()
-        result_golden = value_test[row_indices, label_idx].mean()
-        print("result_predict:", result, "result_golden:",result_golden)
+        # result_golden = value_test[row_indices, label_idx].mean()  # oracle effect（已注释）
 
-        return result,loss_test
+        # 计算测试集宏 F1
+        max_idx_np = max_idx.cpu().numpy()
+        # label_idx_np = label_idx.cpu().numpy()  # oracle 标签（已注释）
+        # f1_test = f1_score(label_idx_np, max_idx_np, average='macro')  # 需 oracle 标签，已注释
+
+        # 使用 raw_cost 计算路由器选择对应的平均美元成本
+        raw_cost_test = data.raw_cost[mask].reshape(-1, self.config['llm_num'])
+        avg_cost_predict = raw_cost_test[row_indices, max_idx].mean()
+        # avg_cost_oracle = raw_cost_test[row_indices, label_idx].mean()  # oracle 成本（已注释）
+
+        print("[Test] effect_predict:", result.item(),
+              "avg_cost_predict($):", avg_cost_predict.item())
+
+        return result, loss_test, avg_cost_predict

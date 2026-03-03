@@ -12,7 +12,10 @@ args = parser.parse_args()
 with open(args.config_file, 'r', encoding='utf-8') as file:
     config = yaml.safe_load(file)
 wandb_key = config['wandb_key']
-wandb.login(key=wandb_key)
-wandb.init(project="graph_router")
+if wandb_key:
+    wandb.login(key=wandb_key)
+    wandb.init(project="graph_router")
+else:
+    wandb.init(project="graph_router", mode="disabled")
 graph_router_prediction(router_data_path=config['saved_router_data_path'],llm_path=config['llm_description_path'],
                         llm_embedding_path=config['llm_embedding_path'],config=config,wandb=wandb)

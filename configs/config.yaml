@@ -1,5 +1,5 @@
 # Config parameters for router data construction:
-api_key: ""
+api_key: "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"
 unified_qa_data_path: 'data/unified_qa_data.csv'
 llm_description_path: 'configs/LLM_Descriptions.json'
 llm_embedding_path: 'configs/llm_description_embedding.pkl'
@@ -12,13 +12,13 @@ seed: 1881
 wandb_key: ''
 model_path: 'model_path/best_model.pth'
 train_epoch: 1000
-scenario: "Cost First"  # "Performance First", "Balance", and "Cost First"
-llm_num: 10
+scenario: "Performance First"  # "Performance First", "Balance", and "Cost First"
+llm_num: 6
 learning_rate: 0.0003
 weight_decay: 0.0001
 train_mask_rate: 0.5
 batch_size: 32
-num_task: 4
-split_ratio: [0.7, 0.1, 0.2]
+num_task: 1          # Only HotpotQA
+split_ratio: [0.9, 0.0, 0.1]  # 450 train / 0 val (falls back to train) / 50 test
 embedding_dim: 8
 edge_dim: 3

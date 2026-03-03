@@ -71,6 +71,12 @@ class graph_router_prediction:
             test_idx.extend(range(start_idx + train_size* self.num_llms + val_size* self.num_llms,
                                   start_idx + train_size* self.num_llms + val_size* self.num_llms + test_size* self.num_llms))
 
+        # If no validation samples are specified, fall back to using training indices
+        # to avoid empty edge_mask causing NaN in GNN forward pass
+        if val_size == 0:
+            validate_idx = train_idx
+            print("[split_data] val_size=0: using training indices as validation fallback.")
+
 
         self.combined_edge=np.concatenate((self.cost_list.reshape(-1,1),self.effect_list.reshape(-1,1)),axis=1)
         self.scenario=self.config['scenario']
@@ -122,7 +128,13 @@ class graph_router_prediction:
         self.query_embedding_list=np.array(self.query_embedding_list)[unique_index_list]
         self.task_embedding_list = np.array(self.task_embedding_list)[unique_index_list]
         self.effect_list=np.array(self.data_df['effect'].tolist())
+        # cost_list 为归一化后的成本（供 GNN 使用），raw_cost_list 为原始美元成本（供评估统计）
         self.cost_list=np.array(self.data_df['cost'].tolist())
+        if 'raw_cost' in self.data_df.columns:
+            self.raw_cost_list = np.array(self.data_df['raw_cost'].tolist())
+        else:
+            # 兼容旧数据：若无 raw_cost 列，则退化为使用归一化 cost（量纲不再是美元）
+            self.raw_cost_list = self.cost_list.copy()
 
 
 
@@ -135,6 +147,7 @@ class graph_router_prediction:
                                                              des_node=self.edge_des_id,
                                                              edge_feature=self.effect_list, edge_mask=self.mask_train,
                                                              label=self.label, combined_edge=self.combined_edge,
+                                                             raw_cost=self.raw_cost_list,
                                                              train_mask=self.mask_train, valide_mask=self.mask_validate,
                                                              test_mask=self.mask_test)
         self.data_for_GNN_validate = self.form_data.formulation(task_id=self.task_embedding_list,
@@ -145,6 +158,7 @@ class graph_router_prediction:
                                                                 edge_feature=self.effect_list,
                                                                 edge_mask=self.mask_validate, label=self.label,
                                                                 combined_edge=self.combined_edge,
+                                                                raw_cost=self.raw_cost_list,
                                                                 train_mask=self.mask_train,
                                                                 valide_mask=self.mask_validate,
                                                                 test_mask=self.mask_test)
@@ -156,6 +170,7 @@ class graph_router_prediction:
                                                         des_node=self.edge_des_id,
                                                         edge_feature=self.effect_list, edge_mask=self.mask_test,
                                                         label=self.label, combined_edge=self.combined_edge,
+                                                        raw_cost=self.raw_cost_list,
                                                         train_mask=self.mask_train, valide_mask=self.mask_validate,
                                                         test_mask=self.mask_test)
         self.GNN_predict.train_validate(data=self.data_for_GNN_train, data_validate=self.data_for_GNN_validate,data_for_test=self.data_for_test)
@@ -171,7 +186,8 @@ if __name__ == "__main__":
     with open("configs/config.yaml", 'r', encoding='utf-8') as file:
         config = yaml.safe_load(file)
     wandb_key = config['wandb_key']
-    wandb.login(key=wandb_key)
+    if wandb_key:
+        wandb.login(key=wandb_key)
     wandb.init(project="graph_router")
     graph_router_prediction(router_data_path=config['saved_router_data_path'],llm_path=config['llm_description_path'],
                             llm_embedding_path=config['llm_embedding_path'],config=config,wandb=wandb)

@@ -1,62 +1,38 @@
 {
-    "LLaMA-3 (8b)": {
-        "feature": "This is a relatively small-sized model (8 billion parameters) designed for general-purpose\nlanguage tasks. Its low cost per million tokens (0.2) makes it an affordable option for many\napplications requiring quick responses with moderate accuracy.",
-        "input_price": 0.2,
-        "output_price": 0.2,
-        "model": "together_ai/meta-llama/Llama-3-8b-chat-hf"
+    "mistralai/mistral-small-3.1-24b-instruct": {
+        "feature": "Mistral Small 3.1 24B Instruct is a 24B-parameter multimodal model from Mistral AI, optimized for text-based reasoning and vision tasks such as image analysis, programming, mathematical reasoning, and multilingual dialogue, with a 128k token context window and efficient inference for conversational agents, function calling, and long-document understanding.",
+        "input_price": 0.00000005,
+        "output_price": 0.00000015,
+        "model": "openrouter/mistralai/mistral-small-3.1-24b-instruct"
     },
-    "Mixtral-8x7B": {
-        "feature": "With a combined size of 56 billion parameters, this model aims to provide stronger language\nmodeling capabilities. Its cost per million tokens is 0.6, reflecting its balance between\nperformance and affordability for more complex tasks.",
-        "input_price": 0.6,
-        "output_price": 0.6,
-        "model": "together_ai/mistralai/Mixtral-8x7B-Instruct-v0.1"
+    "arcee-ai/trinity-large-preview:free": {
+        "feature": "Trinity Large Preview is a frontier-scale open-weight sparse Mixture-of-Experts model from Arcee (400B parameters, 13B active per token) that excels at creative writing, storytelling, role-play, chat, and real-time voice assistance, while also being trained for agentic tool use, complex multi-step toolchains, and long, constraint-heavy prompts with up to 512k-token context.",
+        "input_price": 0.0,
+        "output_price": 0.0,
+        "model": "openrouter/arcee-ai/trinity-large-preview:free"
     },
-    "NousResearch": {
-        "feature": "A mid-sized model with 34 billion parameters, suitable for handling moderately complex\nlanguage tasks. Its cost is higher at 0.8 per million tokens, indicating a greater computational\ndemand, likely due to its enhanced capabilities over smaller models.",
-        "input_price": 0.9,
-        "output_price": 0.9,
-        "model": "together_ai/NousResearch/Nous-Hermes-2-Mixtral-8x7B-DPO"
+    "microsoft/phi-4": {
+        "feature": "Phi-4 is a 14B-parameter model from Microsoft designed for strong complex reasoning under tight memory and latency constraints, trained on high-quality synthetic data, curated web content, and academic material, with careful instruction tuning and safety, making it well-suited for English reasoning, analysis, and instruction-following tasks on limited hardware.",
+        "input_price": 0.00000007,
+        "output_price": 0.00000014,
+        "model": "openrouter/microsoft/phi-4"
     },
-    "LLaMA-2 (7b)": {
-        "feature": "A compact model at 7 billion parameters, it offers similar capabilities and pricing to LLaMA-3\n(7b) at a cost of 0.2 per million tokens. It’s an efficient choice for tasks requiring decent\nperformance without high computational costs.",
-        "input_price": 0.2,
-        "output_price": 0.2,
-        "model": "together_ai/meta-llama/Llama-2-7b-chat-hf"
+    "meta-llama/llama-4-maverick": {
+        "feature": "Llama 4 Maverick 17B Instruct (128E) is a high-capacity multimodal MoE model from Meta with 17B active parameters (400B total), supporting multilingual text and image inputs and producing text and code across many languages, featuring a 1M-token context window and instruction tuning for assistant-style behavior, visual reasoning, and general-purpose multimodal interaction.",
+        "input_price": 0.00000017,
+        "output_price": 0.00000016,
+        "model": "openrouter/meta-llama/llama-4-maverick"
     },
-    "Mistral-7b": {
-        "feature": "With 7 billion parameters, Mistral-7b is optimized for lightweight tasks, balancing speed and\nefficiency. Its cost per million tokens is 0.2, making it cost-effective for standard use cases\nwithout the need for complex computations.",
-        "input_price": 0.2,
-        "output_price": 0.2,
-        "model": "together_ai/mistralai/Mistral-7B-Instruct-v0.3"
+    "minimax/minimax-m2.5": {
+        "feature": "MiniMax M2.5 is a state-of-the-art large language model focused on real-world productivity and agentic workflows, extending strong coding capabilities into general office tasks like operating Word, Excel, and PowerPoint, coordinating across software environments and teams, and achieving high scores on SWE-Bench and other benchmarks while being more token-efficient via explicit planning.",
+        "input_price": 0.000000295,
+        "output_price": 0.0000012,
+        "model": "openrouter/minimax/minimax-m2.5"
     },
-    "LLaMA-3 (70b)": {
-        "feature": "A larger variant of LLaMA-3, this model has 70 billion parameters, providing advanced capa-\nbilities for complex tasks. Its cost per million tokens is 0.9, indicating its higher computational\ndemand and enhanced performance.",
-        "input_price": 0.9,
-        "output_price": 0.9,
-        "model": "together_ai/meta-llama/Llama-3-70b-chat-hf"
-    },
-    "LLaMA-3-Turbo (8b)": {
-        "feature": "A variant optimized for speed and efficiency with 8 billion parameters. Its cost per million\ntokens is only 0.2, suggesting that it is designed to handle tasks quickly while being highly\ncost-effective.",
-        "input_price": 0.2,
-        "output_price": 0.2,
-        "model": "together_ai/meta-llama/Meta-Llama-3-8B-Instruct-Turbo"
-    },
-    "LLaMA-3-Turbo (70b)": {
-        "feature": "This model, at 70 billion parameters, is tailored for high performance with an emphasis on\nefficiency. The cost is 0.9 per million tokens, reflecting its advanced capabilities for a broad\nrange of tasks requiring more computation.",
-        "input_price": 0.9,
-        "output_price": 0.9,
-        "model": "together_ai/meta-llama/Meta-Llama-3-70B-Instruct-Turbo"
-    },
-    "Llama-3.1-Turbo (70b)": {
-        "feature": "Large model with 70 billion parameters, likely to offer strong capabilities for various language\ntasks. Its cost is also 0.9 per million tokens, suggesting similar performance and computational\nneeds as other 70b models.",
-        "input_price": 0.9,
-        "output_price": 0.9,
-        "model": "together_ai/meta-llama/Meta-Llama-3.1-70B-Instruct-Turbo"
-    },
-    "Qwen-1.5 (72b)": {
-        "feature": "With 72 billion parameters, Qwen-1.5 is among the largest models in the list, designed for\nhigh-complexity tasks. Its cost per million tokens is 0.9, making it comparable to other\nhigh-performance models in terms of both capability and expense.",
-        "input_price": 0.9,
-        "output_price": 0.9,
-        "model": "together_ai/Qwen/Qwen1.5-72B-Chat"
+    "deepseek/deepseek-chat": {
+        "feature": "DeepSeek V3 (deepseek-chat) is the latest flagship model from DeepSeek, trained on nearly 15T tokens and designed to deliver strong instruction-following, coding, and general reasoning performance, outperforming many open-source models and rivaling leading closed-source systems across math, code, and complex reasoning benchmarks.",
+        "input_price": 0.00000038,
+        "output_price": 0.00000089,
+        "model": "openrouter/deepseek/deepseek-chat"
     }
 }

@@ -1,6 +1,7 @@
 import json
 import re
 import time
+import threading
 from transformers import GPT2Tokenizer
 from utils import model_prompting, f1_score, exact_match_score, get_bert_score
 from beartype.typing import Any, Dict, List, Tuple, Optional
@@ -78,12 +79,34 @@ class LLMEngine:
         llm_name = self.llm_names[llm_idx]
         model = self.llm_description[llm_name]["model"]
 
-        try:
-            response = model_prompting(llm_model=model, prompt=query)
-        except:
-            # If the request fails, wait and retry once
-            time.sleep(2)
-            response = model_prompting(llm_model=model, prompt=query)
+        # Instruct the model to output only the final answer
+        prompt = (
+            f"{query}\n\n"
+            "Answer with the final answer only, no explanation."
+        )
+
+        result = {}
+
+        def _call():
+            try:
+                result['response'] = model_prompting(llm_model=model, prompt=prompt)
+            except Exception:
+                time.sleep(2)
+                try:
+                    result['response'] = model_prompting(llm_model=model, prompt=prompt)
+                except Exception:
+                    result['response'] = ""
+
+        # daemon=True：主线程超时放弃后，该线程随程序退出被系统强杀
+        t = threading.Thread(target=_call, daemon=True)
+        t.start()
+        t.join(timeout=30)
+
+        if t.is_alive():
+            print(f"[Timeout] {llm_name} did not respond in 30s, marking as wrong.")
+            return ""  # 空串 → F1=0，视为回答错误
+
+        return result.get('response', '')
 
         return response
 
